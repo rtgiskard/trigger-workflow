@@ -41,9 +41,9 @@ FORGEJO_URL="${FORGEJO_URL%/}"
 # Build API endpoint
 ENDPOINT="${FORGEJO_URL}/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches"
 
-echo "Triggering workflow: ${WORKFLOW}"
-echo "Target repository: ${REPO}"
-echo "Ref: ${REF}"
+echo "* Target repository: ${REPO}:${REF}"
+echo "* Triggering workflow: ${WORKFLOW}"
+echo "* Inputs: ${INPUTS}"
 
 # Trigger the workflow
 RESPONSE=$(curl -s -w "\n%{http_code}" -X POST \
@@ -105,6 +105,7 @@ if ${WAIT}; then
 			if [ "$RUN_CONCLUSION" == "success" ]; then
 				echo "Workflow completed successfully"
 				RUN_URL="${FORGEJO_URL%/api/v1}/${REPO}/actions/runs/${RUN_ID}"
+				echo "* RUN_URL: ${RUN_URL}"
 				echo "run-id=${RUN_ID}" >>$GITHUB_OUTPUT
 				echo "run-url=${RUN_URL}" >>$GITHUB_OUTPUT
 				exit 0
@@ -119,5 +120,6 @@ if ${WAIT}; then
 else
 	# Just output a placeholder URL (we don't know the run ID without waiting)
 	RUN_URL="${FORGEJO_URL%/api/v1}/${REPO}/actions"
+	echo "* RUN_URL: ${RUN_URL}"
 	echo "run-url=${RUN_URL}" >>$GITHUB_OUTPUT
 fi
