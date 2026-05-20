@@ -49,16 +49,16 @@ runs:
   using: "composite"
   steps:
     - id: trigger
+      shell: bash
       run: |
-        export FORGEJO_URL="${{ inputs.forgejo-url }}"
-        export TOKEN="${{ inputs.token }}"
-        export REPO="${{ inputs.repo }}"
-        export WORKFLOW="${{ inputs.workflow }}"
-        export REF="${{ inputs.ref }}"
-        export INPUTS="${{ inputs.inputs }}"
-        export WAIT="${{ inputs.wait }}"
-        export TIMEOUT="${{ inputs.timeout }}"
-        export VERBOSE="${{ inputs.verbose }}"
+        export FORGEJO_URL='${{ inputs.forgejo-url }}'
+        export TOKEN='${{ inputs.token }}'
+        export REPO='${{ inputs.repo }}'
+        export WORKFLOW='${{ inputs.workflow }}'
+        export REF='${{ inputs.ref }}'
+        export INPUTS='${{ inputs.inputs }}'
+        export WAIT='${{ inputs.wait }}'
+        export TIMEOUT='${{ inputs.timeout }}'
+        export VERBOSE='${{ inputs.verbose }}'
 
         ${{ forge.action_path }}/trigger-workflow.sh
-      shell: bash
