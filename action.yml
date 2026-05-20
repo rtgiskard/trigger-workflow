@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: MIT
+name: 'Trigger Workflow'
+author: 'Giskard'
+description: |
+  Trigger a workflow in another repository via Forgejo/Gitea API.
+inputs:
+  forgejo-url:
+    description: 'Forgejo/Gitea API base URL (e.g. https://git.example.com/api/v1)'
+    required: true
+  token:
+    description: 'API token with workflow permission on target repo'
+    required: true
+  repo:
+    description: 'Target repository (owner/repo format)'
+    required: true
+  workflow:
+    description: 'Workflow filename to trigger (e.g. build.yml)'
+    required: true
+  ref:
+    description: 'Branch or tag ref to run workflow on (default: main)'
+    required: false
+    default: 'main'
+  inputs:
+    description: 'Workflow inputs as JSON string (e.g. {"package": "foo", "version": "v1.0"})'
+    required: false
+    default: '{}'
+  wait:
+    description: 'Wait for workflow to complete (default: false)'
+    required: false
+    default: 'false'
+  timeout:
+    description: 'Timeout in seconds when waiting (default: 300)'
+    required: false
+    default: '300'
+  verbose:
+    description: 'Increase verbosity for debugging'
+    required: false
+    default: 'false'
+
+outputs:
+  run-id:
+    description: 'The ID of the triggered workflow run'
+    value: ${{ steps.trigger.outputs.run-id }}
+  run-url:
+    description: 'URL to view the workflow run'
+    value: ${{ steps.trigger.outputs.run-url }}
+
+runs:
+  using: "composite"
+  steps:
+    - id: trigger
+      run: |
+        export FORGEJO_URL="${{ inputs.forgejo-url }}"
+        export TOKEN="${{ inputs.token }}"
+        export REPO="${{ inputs.repo }}"
+        export WORKFLOW="${{ inputs.workflow }}"
+        export REF="${{ inputs.ref }}"
+        export INPUTS="${{ inputs.inputs }}"
+        export WAIT="${{ inputs.wait }}"
+        export TIMEOUT="${{ inputs.timeout }}"
+        export VERBOSE="${{ inputs.verbose }}"
+
+        ${{ forge.action_path }}/trigger-workflow.sh
+      shell: bash
