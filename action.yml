@@ -39,12 +39,12 @@ inputs:
     default: 'false'
 
 outputs:
-  run-id:
+  run_id:
     description: 'The ID of the triggered workflow run'
-    value: ${{ steps.trigger.outputs.run-id }}
-  run-url:
+    value: ${{ steps.trigger.outputs.run_id }}
+  run_url:
     description: 'URL to view the workflow run'
-    value: ${{ steps.trigger.outputs.run-url }}
+    value: ${{ steps.trigger.outputs.run_url }}
 
 runs:
   using: "composite"

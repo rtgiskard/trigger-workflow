@@ -26,8 +26,8 @@ Trigger a workflow in another repository via Forgejo/Gitea API.
 
 | name | description |
 | --- | --- |
-| `run-id` | <p>The ID of the triggered workflow run</p> |
-| `run-url` | <p>URL to view the workflow run</p> |
+| `run_id` | <p>The ID of the triggered workflow run</p> |
+| `run_url` | <p>URL to view the workflow run</p> |
 <!-- action-docs-outputs source="action.yml" -->
 
 ## Examples

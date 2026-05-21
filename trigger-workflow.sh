@@ -14,29 +14,21 @@ if ${VERBOSE:-false}; then set -x; fi
 : ${WAIT:=false}
 : ${TIMEOUT:=300}
 
-# Validate required inputs
-if [ -z "$FORGEJO_URL" ]; then
-	echo "Error: FORGEJO_URL is required"
-	exit 1
-fi
+die() { echo "$1" && exit "${2:-1}"; }
 
-if [ -z "$TOKEN" ]; then
-	echo "Error: TOKEN is required"
-	exit 1
-fi
-
-if [ -z "$REPO" ]; then
-	echo "Error: REPO is required"
-	exit 1
-fi
-
-if [ -z "$WORKFLOW" ]; then
-	echo "Error: WORKFLOW is required"
-	exit 1
-fi
-
-# Normalize URL (remove trailing slash)
 FORGEJO_URL="${FORGEJO_URL%/}"
+
+[ -z "$FORGEJO_URL" ] && die "Error: FORGEJO_URL is required"
+[ -z "$TOKEN" ] && die "Error: TOKEN is required"
+[ -z "$REPO" ] && die "Error: REPO is required"
+[ -z "$WORKFLOW" ] && die "Error: WORKFLOW is required"
+
+fetch_run_response() {
+	curl -s \
+		-H "Authorization: token ${TOKEN}" \
+		-H "Accept: application/json" \
+		"${FORGEJO_URL}/repos/${REPO}/actions/runs/${1}"
+}
 
 ENDPOINT="${FORGEJO_URL}/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches"
 
@@ -54,55 +46,39 @@ RESPONSE=$(curl -s -w "\n%{http_code}" -X POST \
 HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
 BODY=$(echo "$RESPONSE" | sed '$d')
 
-if [ "$HTTP_CODE" != "201" ]; then
-	echo "✗ Failed to trigger workflow (HTTP $HTTP_CODE)"
-	echo "  Response: $BODY"
-	exit 1
-fi
+[ "$HTTP_CODE" != "201" ] && die "✗ Failed to trigger workflow (HTTP $HTTP_CODE)\n  Response: $BODY"
 
 RUN_ID=$(echo "$BODY" | yq -r '.id')
-RUN_URL="${FORGEJO_URL%/api/v1}/${REPO}/actions/runs/${RUN_ID}"
 
-echo "✓ Workflow triggered: ${RUN_URL:-unknown}"
+RUN_RESPONSE=$(fetch_run_response "$RUN_ID")
+RUN_URL=$(echo "$RUN_RESPONSE" | yq -r '.html_url')
 
-echo "run-id=${RUN_ID}" >>$GITHUB_OUTPUT
-echo "run-url=${RUN_URL}" >>$GITHUB_OUTPUT
+echo "✓ Workflow triggered: ${RUN_URL}"
+
+echo "run_id=${RUN_ID}" >>$GITHUB_OUTPUT
+echo "run_url=${RUN_URL}" >>$GITHUB_OUTPUT
 
 ${WAIT} || exit 0
 
 echo "→ Waiting for completion (timeout: ${TIMEOUT}s)..."
-
-RUNS_ENDPOINT="${FORGEJO_URL}/repos/${REPO}/actions/runs/${RUN_ID}"
 START_TIME=$(date +%s)
 
 while true; do
 	CURRENT_TIME=$(date +%s)
 	ELAPSED=$((CURRENT_TIME - START_TIME))
 
-	if [ $ELAPSED -ge $TIMEOUT ]; then
-		echo "✗ Timeout waiting for workflow to complete"
-		exit 1
-	fi
+	[ $ELAPSED -ge $TIMEOUT ] && die "✗ Timeout waiting for workflow to complete"
 
-	RUN_RESPONSE=$(curl -s \
-		-H "Authorization: token ${TOKEN}" \
-		-H "Accept: application/json" \
-		"${RUNS_ENDPOINT}")
-
+	RUN_RESPONSE=$(fetch_run_response "$RUN_ID")
 	RUN_STATUS=$(echo "$RUN_RESPONSE" | yq -r '.status')
-	RUN_CONCLUSION=$(echo "$RUN_RESPONSE" | yq -r '.conclusion')
 
-	echo "  Status: ${RUN_STATUS}, Conclusion: ${RUN_CONCLUSION:-running}"
+	echo "  Status: ${RUN_STATUS}"
 
-	if [ "$RUN_STATUS" == "completed" ]; then
-		if [ "$RUN_CONCLUSION" == "success" ]; then
-			echo "✓ Workflow completed successfully"
-			exit 0
-		else
-			echo "✗ Workflow completed with: ${RUN_CONCLUSION}"
-			exit 1
-		fi
-	fi
+	case "$RUN_STATUS" in
+	success) die "✓ Workflow completed successfully" 0 ;;
+	failure) die "✗ Workflow failed" ;;
+	cancelled) die "✗ Workflow cancelled" ;;
+	esac
 
 	sleep 10
 done
