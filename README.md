@@ -10,7 +10,7 @@ Trigger a workflow in another repository via Forgejo/Gitea API.
 
 | name | description | required | default |
 | --- | --- | --- | --- |
-| `forgejo-url` | <p>Forgejo/Gitea API base URL (e.g. https://git.example.com/api/v1)</p> | `true` | `""` |
+| `api_url` | <p>Forgejo/Gitea API base URL (e.g. https://git.example.com/api/v1)</p> | `true` | `""` |
 | `token` | <p>API token with workflow permission on target repo</p> | `true` | `""` |
 | `repo` | <p>Target repository (owner/repo format)</p> | `true` | `""` |
 | `workflow` | <p>Workflow filename to trigger (e.g. build.yml)</p> | `true` | `""` |
@@ -43,7 +43,7 @@ jobs:
     steps:
       - uses: actions/trigger-workflow@v1
         with:
-          forgejo-url: https://git.example.com/api/v1
+          api_url: https://git.example.com/api/v1
           token: ${{ secrets.FORGEJO_TOKEN }}
           repo: owner/thirdparty
           workflow: 02_dispatch.yaml
@@ -66,7 +66,7 @@ jobs:
     steps:
       - uses: actions/trigger-workflow@v1
         with:
-          forgejo-url: https://git.dev.oo/api/v1
+          api_url: https://git.dev.oo/api/v1
           token: ${{ secrets.FORGEJO_TOKEN }}
           repo: giskard/thirdparty
           workflow: 02_dispatch.yaml
@@ -89,7 +89,7 @@ jobs:
     steps:
       - uses: actions/trigger-workflow@v1
         with:
-          forgejo-url: https://git.example.com/api/v1
+          api_url: https://git.example.com/api/v1
           token: ${{ secrets.FORGEJO_TOKEN }}
           repo: owner/thirdparty
           workflow: build.yml
@@ -109,7 +109,7 @@ jobs:
     steps:
       - uses: actions/trigger-workflow@v1
         with:
-          forgejo-url: https://git.example.com/api/v1
+          api_url: https://git.example.com/api/v1
           token: ${{ secrets.FORGEJO_TOKEN }}
           repo: owner/thirdparty
           workflow: build.yml

@@ -4,9 +4,10 @@ author: 'Giskard'
 description: |
   Trigger a workflow in another repository via Forgejo/Gitea API.
 inputs:
-  forgejo-url:
+  api_url:
     description: 'Forgejo/Gitea API base URL (e.g. https://git.example.com/api/v1)'
-    required: true
+    required: false
+    default: ${{ forgejo.api_url }}
   token:
     description: 'API token with workflow permission on target repo'
     required: true
@@ -51,7 +52,7 @@ runs:
     - id: trigger
       shell: bash
       run: |
-        export FORGEJO_URL='${{ inputs.forgejo-url }}'
+        export FORGEJO_URL='${{ inputs.api_url }}'
         export TOKEN='${{ inputs.token }}'
         export REPO='${{ inputs.repo }}'
         export WORKFLOW='${{ inputs.workflow }}'
