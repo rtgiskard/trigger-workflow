@@ -60,7 +60,7 @@ if [ "$HTTP_CODE" != "201" ]; then
 	exit 1
 fi
 
-RUN_ID=$(echo "$BODY" | jq -r '.id // empty')
+RUN_ID=$(echo "$BODY" | yq -r '.id')
 RUN_URL="${FORGEJO_URL%/api/v1}/${REPO}/actions/runs/${RUN_ID}"
 
 echo "✓ Workflow triggered: ${RUN_URL:-unknown}"
@@ -89,8 +89,8 @@ while true; do
 		-H "Accept: application/json" \
 		"${RUNS_ENDPOINT}")
 
-	RUN_STATUS=$(echo "$RUN_RESPONSE" | jq -r '.status // empty')
-	RUN_CONCLUSION=$(echo "$RUN_RESPONSE" | jq -r '.conclusion // empty')
+	RUN_STATUS=$(echo "$RUN_RESPONSE" | yq -r '.status')
+	RUN_CONCLUSION=$(echo "$RUN_RESPONSE" | yq -r '.conclusion')
 
 	echo "  Status: ${RUN_STATUS}, Conclusion: ${RUN_CONCLUSION:-running}"
 

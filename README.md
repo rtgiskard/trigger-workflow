@@ -119,7 +119,7 @@ jobs:
 ## Requirements
 
 - `curl` - for API requests
-- `jq` - for JSON parsing (required when `wait: true`)
+- `yq` - for JSON parsing (required when `wait: true`)
 
 ## Update the README
 
