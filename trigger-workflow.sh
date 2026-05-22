@@ -12,7 +12,7 @@ if ${VERBOSE:-false}; then set -x; fi
 : ${REF:=main}
 : ${INPUTS:={}}
 : ${WAIT:=false}
-: ${TIMEOUT:=300}
+: ${TIMEOUT:=10}
 
 die() { echo "$1" && exit "${2:-1}"; }
 
@@ -36,12 +36,14 @@ echo "→ Repository: ${REPO}:${REF}"
 echo "→ Workflow: ${WORKFLOW}"
 echo "→ Inputs: ${INPUTS}"
 
+MERGED_INPUTS=$(echo "$INPUTS" | yq -o=json ".timeout = \"$TIMEOUT\"")
+
 RESPONSE=$(curl -s -w "\n%{http_code}" -X POST \
 	-H "Authorization: token ${TOKEN}" \
 	-H "Accept: application/json" \
 	-H "Content-Type: application/json" \
 	"${ENDPOINT}" \
-	-d "{\"ref\": \"${REF}\", \"inputs\": ${INPUTS}, \"return_run_info\": true}")
+	-d "{\"ref\": \"${REF}\", \"inputs\": ${MERGED_INPUTS}, \"return_run_info\": true}")
 
 HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
 BODY=$(echo "$RESPONSE" | sed '$d')
@@ -60,14 +62,16 @@ echo "run_url=${RUN_URL}" >>$GITHUB_OUTPUT
 
 ${WAIT} || exit 0
 
-echo "→ Waiting for completion (timeout: ${TIMEOUT}s)..."
+echo "→ Waiting for completion (timeout: ${TIMEOUT}m)..."
 START_TIME=$(date +%s)
 
 while true; do
-	CURRENT_TIME=$(date +%s)
-	ELAPSED=$((CURRENT_TIME - START_TIME))
+	[ $TIMEOUT -gt 0 ] && {
+		CURRENT_TIME=$(date +%s)
+		ELAPSED=$((CURRENT_TIME - START_TIME))
 
-	[ $ELAPSED -ge $TIMEOUT ] && die "✗ Timeout waiting for workflow to complete"
+		[ $ELAPSED -gt $((TIMEOUT * 60)) ] && die "✗ Timeout waiting for workflow to complete"
+	}
 
 	RUN_RESPONSE=$(fetch_run_response "$RUN_ID")
 	RUN_STATUS=$(echo "$RUN_RESPONSE" | yq -r '.status')

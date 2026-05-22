@@ -30,9 +30,9 @@ inputs:
     required: false
     default: 'false'
   timeout:
-    description: 'Timeout in seconds when waiting (default: 300)'
+    description: 'Timeout in minutes when waiting (default: 10)'
     required: false
-    default: '300'
+    default: '10'
   verbose:
     description: 'Increase verbosity for debugging'
     required: false

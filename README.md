@@ -17,7 +17,7 @@ Trigger a workflow in another repository via Forgejo/Gitea API.
 | `ref` | <p>Branch or tag ref to run workflow on (default: main)</p> | `false` | `"main"` |
 | `inputs` | <p>Workflow inputs as JSON string (e.g. {"package": "foo", "version": "v1.0"})</p> | `false` | `"{}"` |
 | `wait` | <p>Wait for workflow to complete (default: false)</p> | `false` | `"false"` |
-| `timeout` | <p>Timeout in seconds when waiting (default: 300)</p> | `false` | `"300"` |
+| `timeout` | <p>Timeout in minutes when waiting (default: 10)</p> | `false` | `"10"` |
 | `verbose` | <p>Increase verbosity for debugging</p> | `false` | `"false"` |
 <!-- action-docs-inputs source="action.yml" -->
 
@@ -95,7 +95,7 @@ jobs:
           workflow: build.yml
           inputs: '{"package": "foo"}'
           wait: true
-          timeout: 600
+          timeout: 10
 ```
 
 ### Verbose Mode
